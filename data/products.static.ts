@@ -1,4 +1,5 @@
 import type { Category } from "./categories";
+import { newProduct } from "./new-product";
 import type { SeriesSlug } from "./series";
 import { getSeries, getSubSeries } from "./series";
 
@@ -504,6 +505,7 @@ const siguresatProducts: Product[] = [
 // Static catalog source. Used ONLY by the DB seed (scripts/seed.ts).
 // Runtime reads come from Neon via data/products.ts.
 export const staticProducts: Product[] = [
+  newProduct,
   ...generatePlates(),
   ...baseProducts,
   ...tabelaProducts,

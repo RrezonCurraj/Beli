@@ -15,6 +15,7 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { quoteMessage, buildWhatsAppLink } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 import { company } from "@/data/company";
+import { newProduct, newProductSource, systemPuraVariants } from "@/data/new-product";
 
 export const revalidate = 300;
 
@@ -111,6 +112,11 @@ export default async function ProductPage(
           <div className="rounded-2xl border border-border bg-card p-6 md:p-8 space-y-4">
             <h2 className="font-heading text-xl font-bold">Përshkrimi</h2>
             <p className="text-muted-foreground leading-relaxed">{product.description}</p>
+            {product.slug === newProduct.slug && (
+              <a href={newProductSource} target="_blank" rel="noopener noreferrer" className="inline-flex text-sm font-medium text-brand underline underline-offset-4">
+                Shiko specifikat zyrtare në Gewiss
+              </a>
+            )}
             <dl className="grid sm:grid-cols-3 gap-4 pt-4 border-t border-border text-sm">
               <div>
                 <dt className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Marka</dt>
@@ -148,6 +154,9 @@ export default async function ProductPage(
         <aside className="lg:col-span-5">
           <div className="lg:sticky lg:top-28 space-y-5">
             <div className="space-y-2">
+              {product.slug === newProduct.slug && (
+                <span className="inline-flex rounded-full bg-brand px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-foreground">E re · System Pura</span>
+              )}
               <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 {cat.name}
               </div>
@@ -158,6 +167,22 @@ export default async function ProductPage(
             </div>
 
             <div className="rounded-2xl border border-border bg-card p-6 space-y-5">
+              {product.slug === newProduct.slug && (
+                <div className="space-y-3 border-b border-border pb-5">
+                  <h2 className="text-sm font-semibold">System Pura në 3, 4 dhe 6 module</h2>
+                  <p className="text-sm text-muted-foreground">Zgjidh variantin për të kërkuar ofertë. Fotografia paraqet modelin me 3 module.</p>
+                  <div className="flex flex-wrap gap-2">
+                    {systemPuraVariants.map((variant) => (
+                      <QuoteRequestDialog
+                        key={variant.sku}
+                        productName={`Pllakë System Pura — ${variant.modules} module, e bardhë me shkëlqim`}
+                        productSku={variant.sku}
+                        trigger={<Button variant="outline">{variant.modules} module</Button>}
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
               <div>
                 <div className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Çmimi</div>
                 <div className="font-heading text-2xl font-bold mt-1">Sipas kërkesës</div>

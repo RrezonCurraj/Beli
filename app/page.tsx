@@ -1,6 +1,8 @@
 import { ArrowRight, ChevronRight } from "lucide-react";
 import { LinkButton } from "@/components/site/link-button";
 import { Hero } from "@/components/site/hero";
+import { NewProductSpotlight } from "@/components/site/new-product-spotlight";
+import { newProduct } from "@/data/new-product";
 import { BrandStrip } from "@/components/site/brand-strip";
 import { CategoryCard } from "@/components/site/category-card";
 import { ProductCard } from "@/components/site/product-card";
@@ -41,6 +43,8 @@ export default async function HomePage() {
       />
 
       <Hero />
+
+      <NewProductSpotlight product={featured.find((p) => p.slug === newProduct.slug) ?? newProduct} />
 
       <ProjectsScroller projects={projects} />
 

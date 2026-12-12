@@ -3,6 +3,7 @@ import { asc } from "drizzle-orm";
 import type { SeriesSlug } from "./series";
 import type { Brand, Product, ProductColor } from "./products.static";
 import { bestsellerSlugs } from "./products.static";
+import { newProduct } from "./new-product";
 import { getDb, schema } from "../db";
 
 export type { Brand, Product, ProductColor };
@@ -31,15 +32,14 @@ const loadAll = cache(async (): Promise<Product[]> => {
     .select()
     .from(schema.products)
     .orderBy(asc(schema.products.sort), asc(schema.products.slug));
-  // Bestsellers float to the front; DB order is preserved otherwise
+  // Ship the launch product with its image; a seeded DB row takes precedence.
+  const products = rows.map(toProduct);
+  if (!products.some((p) => p.slug === newProduct.slug)) products.push(newProduct);
+  const priority = (p: Product) =>
+    p.slug === newProduct.slug ? 0 : bestsellerSlugs.has(p.slug) ? 1 : 2;
+  // The launch product and bestsellers float to the front; DB order is preserved otherwise
   // (Array.sort is stable), so every listing shows them in the first row.
-  return rows
-    .map(toProduct)
-    .sort(
-      (a, b) =>
-        (bestsellerSlugs.has(a.slug) ? 0 : 1) -
-        (bestsellerSlugs.has(b.slug) ? 0 : 1),
-    );
+  return products.sort((a, b) => priority(a) - priority(b));
 });
 
 export async function getAllProducts(): Promise<Product[]> {

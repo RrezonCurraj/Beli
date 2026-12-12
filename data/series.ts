@@ -21,8 +21,9 @@ export const series: Series[] = [
     shortName: "System",
     brand: "Gewiss",
     description:
-      "Seria System me dizajn linear dhe pllaka System Top e Virna — për instalime rezidenciale dhe komerciale.",
+      "Seria System me dizajn linear dhe pllaka System Pura, System Top e Virna — për instalime rezidenciale dhe komerciale.",
     subSeries: [
+      { slug: "system-pura", name: "System Pura" },
       { slug: "system-top", name: "System Top" },
       { slug: "virna", name: "Virna" },
     ],
