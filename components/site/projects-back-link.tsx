@@ -5,8 +5,7 @@ import type { ComponentPropsWithoutRef } from "react";
 
 /**
  * Link back to the projects section. Records the scroll intent so SmoothScroll
- * lands on #projekte after the route + layout settle (hash timing alone is
- * unreliable with the pinned section).
+ * lands on #projekte after the route + layout settle.
  */
 export function ProjectsBackLink({
   className,

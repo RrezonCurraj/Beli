@@ -17,20 +17,27 @@ export const categories: Category[] = [
     image: "/products/qelsadhepriza.webp",
   },
   {
+    slug: "industriale",
+    name: "Pajisje industriale",
+    shortName: "Industriale",
+    description: "Spina, priza, shpërndarës dhe ndërprerës rrotullues për ambiente industriale.",
+    image: "/products/gewiss/GW64014.jpg",
+  },
+  {
     slug: "automatika-siguresa",
     name: "Automatika & Siguresa",
     shortName: "Automatika",
     description:
       "Çelësa automatikë, diferencialë, mbrojtës nga mbitensioni dhe siguresa modulare për tabelat elektrike.",
-    image: "/categories/automatika.webp",
+    image: "/products/siguresat/gwd4122.webp",
   },
   {
     slug: "kuti-shperndarese",
     name: "Kuti Shpërndarëse",
     shortName: "Kuti shpërndarëse",
     description:
-      "Kuti modulare të jashtme dhe të brendshme, seria 40CDK dhe 40CDX, për tabela elektrike rezidenciale dhe industriale.",
-    image: "/categories/kuti.webp",
+      "Kuti modulare për montim mbi mur, kuti derivacioni dhe kuti inkaso.",
+    image: "/products/gewiss/GW40005.jpg",
   },
   {
     slug: "tabela-ormane",
@@ -45,8 +52,8 @@ export const categories: Category[] = [
     name: "Sistemi OG",
     shortName: "Sistemi OG",
     description:
-      "Tuba të lakueshëm, kuti derivacioni dhe aksesorë instalimi për sistemet elektrike të brendshme dhe të jashtme.",
-    image: "/categories/sistemi-og.webp",
+      "Kuti Gewiss 27 COMBI për montim mbi mur, tuba mbrojtës dhe aksesorë për instalime elektrike.",
+    image: "/products/gewiss/GW27041.jpg",
   },
 ];
 

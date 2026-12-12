@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronRight, ShieldCheck, Truck, Headset, Award, Phone, MessageCircle } from "lucide-react";
+import { ChevronRight, ArrowUpRight, Phone, MessageCircle } from "lucide-react";
 import { getCategory } from "@/data/categories";
 import {
   getAllProducts,
@@ -15,7 +15,11 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import { quoteMessage, buildWhatsAppLink } from "@/lib/whatsapp";
 import { cn } from "@/lib/utils";
 import { company } from "@/data/company";
-import { newProduct, newProductSource, systemPuraVariants } from "@/data/new-product";
+import {
+  newProduct,
+  newProductSource,
+  systemPuraVariants,
+} from "@/data/new-product";
 
 export const revalidate = 300;
 
@@ -24,9 +28,11 @@ export async function generateStaticParams() {
   return products.map((p) => ({ kategoria: p.category, slug: p.slug }));
 }
 
-export async function generateMetadata(
-  { params }: { params: Promise<{ kategoria: string; slug: string }> },
-): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ kategoria: string; slug: string }>;
+}): Promise<Metadata> {
   const { slug } = await params;
   const p = await getProductBySlug(slug);
   if (!p) return { title: "Produkti" };
@@ -41,17 +47,31 @@ export async function generateMetadata(
   };
 }
 
-export default async function ProductPage(
-  { params }: { params: Promise<{ kategoria: string; slug: string }> },
-) {
+export default async function ProductPage({
+  params,
+}: {
+  params: Promise<{ kategoria: string; slug: string }>;
+}) {
   const { kategoria, slug } = await params;
   const product = await getProductBySlug(slug);
   const cat = getCategory(kategoria);
   if (!product || !cat || product.category !== cat.slug) notFound();
 
   const productUrl = `${company.siteUrl}/produktet/${cat.slug}/${product.slug}`;
-  const related = (await getProductsByCategory(cat.slug))
+  const products = await getProductsByCategory(cat.slug);
+  const variants =
+    product.subSeries && product.color
+      ? products.filter((p) => p.subSeries === product.subSeries && p.color)
+      : [];
+  const source =
+    product.slug === newProduct.slug ? newProductSource : product.source;
+  const isSimilar = (p: NonNullable<typeof product>) =>
+    product.subSeries
+      ? p.subSeries === product.subSeries
+      : p.sku.slice(0, 4) === product.sku.slice(0, 4);
+  const related = products
     .filter((p) => p.slug !== product.slug)
+    .sort((a, b) => Number(isSimilar(b)) - Number(isSimilar(a)))
     .slice(0, 4);
 
   const jsonLd = {
@@ -63,193 +83,161 @@ export default async function ProductPage(
     description: product.description,
     image: `${company.siteUrl}${product.image}`,
     category: cat.name,
-    offers: {
-      "@type": "Offer",
-      availability: "https://schema.org/InStock",
-      url: productUrl,
-      seller: { "@type": "Organization", name: company.name },
-    },
+    url: productUrl,
   };
-
-  const trustItems = [
-    { icon: ShieldCheck, label: "Produkt origjinal Gewiss" },
-    { icon: Award, label: "Garanci fabrike" },
-    { icon: Truck, label: "Dërgesa në mbarë Kosovën" },
-    { icon: Headset, label: "Mbështetje teknike" },
-  ];
 
   return (
     <>
-      <div className="bg-surface border-b border-border">
-        <div className="container-page py-4">
-          <nav className="text-xs text-muted-foreground flex items-center gap-1 flex-wrap" aria-label="Breadcrumb">
-            <Link href="/produktet" className="hover:text-foreground">Produktet</Link>
-            <ChevronRight className="size-3" />
-            <Link href={`/produktet/${cat.slug}`} className="hover:text-foreground">{cat.name}</Link>
-            <ChevronRight className="size-3" />
-            <span className="text-foreground font-medium truncate max-w-[180px] sm:max-w-none">{product.name}</span>
-          </nav>
-        </div>
-      </div>
-
-      <section className="container-page py-10 md:py-14 grid gap-10 lg:grid-cols-12">
-        <div className="lg:col-span-7 space-y-6">
-          <div className="relative aspect-square rounded-2xl border border-border bg-surface overflow-hidden">
+      <section className="container-page pt-6 pb-12 md:pb-20">
+        <nav
+          className="mb-7 flex flex-wrap items-center gap-2 text-sm text-slate-600"
+          aria-label="Vendndodhja në katalog"
+        >
+          <Link href="/produktet" className="hover:underline">
+            Produktet
+          </Link>
+          <ChevronRight className="size-3" />
+          <Link href={`/produktet/${cat.slug}`} className="hover:underline">
+            {cat.name}
+          </Link>
+          <ChevronRight className="size-3" />
+          <span className="font-mono text-xs">{product.sku}</span>
+        </nav>
+        <div className="grid items-center gap-8 md:grid-cols-2 lg:gap-16">
+          <div className="relative isolate aspect-[5/4] overflow-hidden rounded-2xl bg-[#f4f4f2] md:aspect-square">
             <Image
               src={product.image}
               alt={product.name}
               fill
-              sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-contain p-10 md:p-16"
               priority
+              sizes="(max-width: 768px) 100vw, 50vw"
+              className="object-contain p-[10%] mix-blend-multiply"
             />
-            <span className="absolute top-4 left-4 inline-flex items-center gap-1.5 rounded-full bg-background/90 backdrop-blur px-3 py-1.5 text-xs font-semibold border border-border">
-              <span className="size-1.5 rounded-full bg-gewiss" />
-              {product.brand}
-            </span>
           </div>
-
-          <div className="rounded-2xl border border-border bg-card p-6 md:p-8 space-y-4">
-            <h2 className="font-heading text-xl font-bold">Përshkrimi</h2>
-            <p className="text-muted-foreground leading-relaxed">{product.description}</p>
-            {product.slug === newProduct.slug && (
-              <a href={newProductSource} target="_blank" rel="noopener noreferrer" className="inline-flex text-sm font-medium text-brand underline underline-offset-4">
-                Shiko specifikat zyrtare në Gewiss
+          <div>
+            <div className="mb-4 flex items-center gap-3 text-sm">
+              <span className="font-semibold">{product.brand}</span>
+              <span className="border-l pl-3 font-mono text-slate-600">
+                {product.sku}
+              </span>
+            </div>
+            <h1 className="font-heading text-3xl text-balance leading-[1.1] font-bold tracking-[-0.04em] lg:text-5xl">
+              {product.name}
+            </h1>
+            <p className="mt-5 leading-relaxed text-slate-600">
+              {product.description}
+            </p>
+            {source && (
+              <a
+                href={source}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-4 inline-flex items-center gap-2 text-sm font-medium underline underline-offset-4"
+              >
+                Specifikat në Gewiss <ArrowUpRight className="size-4" />
               </a>
             )}
-            <dl className="grid sm:grid-cols-3 gap-4 pt-4 border-t border-border text-sm">
-              <div>
-                <dt className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Marka</dt>
-                <dd className="font-medium mt-1">{product.brand}</dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Kodi (SKU)</dt>
-                <dd className="font-mono mt-1">{product.sku}</dd>
-              </div>
-              <div>
-                <dt className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Kategoria</dt>
-                <dd className="font-medium mt-1">
-                  <Link href={`/produktet/${cat.slug}`} className="hover:text-brand">
-                    {cat.name}
-                  </Link>
-                </dd>
-              </div>
-              {product.color && (
-                <div>
-                  <dt className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Ngjyra</dt>
-                  <dd className="font-medium mt-1 flex items-center gap-2">
-                    <span
-                      className="size-4 rounded-full border border-border"
-                      style={{ backgroundColor: product.color.hex }}
-                      aria-hidden
-                    />
-                    {product.color.name}
-                  </dd>
-                </div>
-              )}
-            </dl>
-          </div>
-        </div>
-
-        <aside className="lg:col-span-5">
-          <div className="lg:sticky lg:top-28 space-y-5">
-            <div className="space-y-2">
-              {product.slug === newProduct.slug && (
-                <span className="inline-flex rounded-full bg-brand px-3 py-1 text-xs font-bold uppercase tracking-wider text-brand-foreground">E re · System Pura</span>
-              )}
-              <div className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
-                {cat.name}
-              </div>
-              <h1 className="font-heading text-3xl md:text-4xl font-bold tracking-tight">
-                {product.name}
-              </h1>
-              <div className="font-mono text-sm text-muted-foreground">{product.sku}</div>
-            </div>
-
-            <div className="rounded-2xl border border-border bg-card p-6 space-y-5">
-              {product.slug === newProduct.slug && (
-                <div className="space-y-3 border-b border-border pb-5">
-                  <h2 className="text-sm font-semibold">System Pura në 3, 4 dhe 6 module</h2>
-                  <p className="text-sm text-muted-foreground">Zgjidh variantin për të kërkuar ofertë. Fotografia paraqet modelin me 3 module.</p>
-                  <div className="flex flex-wrap gap-2">
-                    {systemPuraVariants.map((variant) => (
-                      <QuoteRequestDialog
-                        key={variant.sku}
-                        productName={`Pllakë System Pura — ${variant.modules} module, e bardhë me shkëlqim`}
-                        productSku={variant.sku}
-                        trigger={<Button variant="outline">{variant.modules} module</Button>}
+            {variants.length > 1 && (
+              <div className="mt-6">
+                <h2 className="font-semibold">
+                  Ngjyra · {product.color?.name}
+                </h2>
+                <div className="mt-2 flex flex-wrap">
+                  {variants.map((v) => (
+                    <Link
+                      key={v.slug}
+                      href={`/produktet/${v.category}/${v.slug}`}
+                      aria-current={
+                        v.slug === product.slug ? "page" : undefined
+                      }
+                      aria-label={v.color?.name}
+                      title={v.color?.name}
+                      className="group grid size-11 place-items-center"
+                    >
+                      <span
+                        style={{ backgroundColor: v.color?.hex }}
+                        className="size-7 rounded-full border border-black/15 outline-offset-4 group-hover:outline group-aria-[current=page]:outline-2"
                       />
-                    ))}
-                  </div>
-                </div>
-              )}
-              <div>
-                <div className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">Çmimi</div>
-                <div className="font-heading text-2xl font-bold mt-1">Sipas kërkesës</div>
-                <div className="text-sm text-muted-foreground mt-1">
-                  Ofertë e personalizuar brenda 24 orëve
+                    </Link>
+                  ))}
                 </div>
               </div>
-
-              <div className="flex flex-col gap-2">
+            )}
+            {product.slug === newProduct.slug && (
+              <div className="mt-6">
+                <h2 className="font-semibold">
+                  Kërko ofertë sipas numrit të moduleve
+                </h2>
+                <p className="mt-2 text-sm text-slate-600">
+                  Në foto është modeli me 3 module.
+                </p>
+                <div className="mt-3 flex flex-wrap gap-2">
+                  {systemPuraVariants.map((v) => (
+                    <QuoteRequestDialog
+                      key={v.sku}
+                      productName={`Pllakë System Pura — ${v.modules} module, e bardhë me shkëlqim`}
+                      productSku={v.sku}
+                      trigger={
+                        <Button variant="outline" className="h-10">
+                          {v.modules} module
+                        </Button>
+                      }
+                    />
+                  ))}
+                </div>
+              </div>
+            )}
+            <div className="mt-7 border-t pt-6">
+              <p className="text-sm text-slate-600">
+                Çmimi sipas kërkesës · Përgjigje brenda 24 orëve
+              </p>
+              <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 <QuoteRequestDialog
+                  key={product.sku}
                   productName={product.name}
                   productSku={product.sku}
                   productUrl={productUrl}
                   trigger={
                     <Button
                       variant="brand"
-                      size="lg"
-                      className="w-full h-11"
+                      className="h-12 cursor-pointer text-base"
                     >
                       Kërko ofertë
                     </Button>
                   }
                 />
                 <a
-                  href={buildWhatsAppLink(quoteMessage(product.name, product.sku))}
+                  href={buildWhatsAppLink(
+                    quoteMessage(product.name, product.sku),
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={cn(
                     buttonVariants({ variant: "outline" }),
-                    "w-full h-11 gap-2",
+                    "h-12 gap-2 text-base",
                   )}
                 >
-                  <MessageCircle className="size-4 text-[#25D366]" />
-                  Dërgo me WhatsApp
-                </a>
-                <a
-                  href={`tel:${company.phone}`}
-                  className={cn(
-                    buttonVariants({ variant: "ghost" }),
-                    "w-full h-11 gap-2 text-muted-foreground hover:text-foreground",
-                  )}
-                >
-                  <Phone className="size-4" />
-                  {company.phone}
+                  <MessageCircle className="size-5 text-emerald-700" /> WhatsApp
                 </a>
               </div>
-
-              <ul className="border-t border-border pt-5 space-y-3">
-                {trustItems.map((t) => (
-                  <li key={t.label} className="flex items-center gap-3 text-sm">
-                    <div className="size-7 rounded-md bg-brand/10 text-brand flex items-center justify-center shrink-0">
-                      <t.icon className="size-3.5" />
-                    </div>
-                    {t.label}
-                  </li>
-                ))}
-              </ul>
+              <a
+                href={`tel:${company.phone}`}
+                className="mt-5 inline-flex items-center gap-2 text-sm font-medium hover:underline"
+              >
+                <Phone className="size-4" /> {company.phone}
+              </a>
             </div>
           </div>
-        </aside>
+        </div>
       </section>
 
       {related.length > 0 && (
-        <section className="bg-surface border-t border-border">
-          <div className="container-page section-y">
+        <section className="border-t border-border">
+          <div className="container-page pt-10">
             <div className="flex items-end justify-between mb-8 flex-wrap gap-4">
-              <h2 className="font-heading text-2xl md:text-3xl font-bold">Produkte të ngjashme</h2>
+              <h2 className="font-heading text-2xl md:text-3xl font-bold">
+                Produkte të ngjashme
+              </h2>
               <Link
                 href={`/produktet/${cat.slug}`}
                 className="text-sm font-medium text-brand hover:underline inline-flex items-center gap-1"

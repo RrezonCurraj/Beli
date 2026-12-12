@@ -1,22 +1,29 @@
-import { ArrowRight, ChevronRight } from "lucide-react";
+import Link from "next/link";
+import { ArrowRight, Phone } from "lucide-react";
 import { LinkButton } from "@/components/site/link-button";
 import { Hero } from "@/components/site/hero";
 import { NewProductSpotlight } from "@/components/site/new-product-spotlight";
 import { newProduct } from "@/data/new-product";
-import { BrandStrip } from "@/components/site/brand-strip";
 import { CategoryCard } from "@/components/site/category-card";
 import { ProductCard } from "@/components/site/product-card";
-import { StatStrip } from "@/components/site/stat-strip";
 import { ProjectsScroller } from "@/components/site/projects-scroller";
 import { categories } from "@/data/categories";
-import { getFeaturedProducts } from "@/data/products";
+import { getAllProducts } from "@/data/products";
 import { projects } from "@/data/projects";
 import { company } from "@/data/company";
 
 export const revalidate = 300;
 
 export default async function HomePage() {
-  const featured = (await getFeaturedProducts()).slice(0, 8);
+  const products = await getAllProducts();
+  const featured = categories
+    .flatMap(({ slug }) => {
+      const pick = products.find(
+        (p) => p.category === slug && p.featured && p.sku !== newProduct.sku,
+      );
+      return pick ? [pick] : [];
+    })
+    .slice(0, 4);
 
   const orgLd = {
     "@context": "https://schema.org",
@@ -44,116 +51,75 @@ export default async function HomePage() {
 
       <Hero />
 
-      <NewProductSpotlight product={featured.find((p) => p.slug === newProduct.slug) ?? newProduct} />
-
-      <ProjectsScroller projects={projects} />
-
-      <BrandStrip />
-
-      <section className="container-page section-y">
-        <div className="flex items-end justify-between mb-10 flex-wrap gap-4">
-          <div className="max-w-xl">
-            <div className="text-xs font-semibold uppercase tracking-[0.2em] text-brand mb-3">
-              Katalogu
-            </div>
-            <h2 className="font-heading text-3xl md:text-4xl font-bold tracking-tight">
-              Kategoritë e produkteve
-            </h2>
-            <p className="text-muted-foreground mt-3">
-              Eksploroni gamën e plotë të zgjidhjeve elektrike Gewiss për
-              banesa, zyra dhe ambiente industriale.
-            </p>
-          </div>
-          <LinkButton
+      <section className="container-page pt-9 pb-12 md:pt-11 md:pb-16">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-heading text-2xl font-bold tracking-[-0.04em] sm:text-4xl">
+            Kategoritë
+          </h2>
+          <Link
             href="/produktet"
-            variant="ghost"
-            className="hidden md:inline-flex text-foreground hover:bg-surface"
+            className="flex items-center gap-2 text-sm font-medium hover:underline"
           >
-            Të gjitha kategoritë
-            <ChevronRight className="size-4" />
-          </LinkButton>
+            {products.length} produkte <ArrowRight className="size-4" />
+          </Link>
         </div>
-
-        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:grid-rows-2 auto-rows-fr">
-          {categories.map((c, i) => (
-            <CategoryCard
-              key={c.slug}
-              category={c}
-              size={i === 0 ? "large" : "default"}
-            />
+        <div className="grid grid-cols-2 gap-3 min-[370px]:grid-cols-3 md:grid-cols-6 lg:gap-4">
+          {categories.map((category) => (
+            <CategoryCard key={category.slug} category={category} />
           ))}
         </div>
       </section>
 
+      <NewProductSpotlight
+        product={products.find((p) => p.sku === newProduct.sku) ?? newProduct}
+      />
+
       {featured.length > 0 && (
-        <section className="bg-surface border-y border-border">
-          <div className="container-page section-y">
-            <div className="flex items-end justify-between mb-10 flex-wrap gap-4">
-              <div>
-                <div className="text-xs font-semibold uppercase tracking-[0.2em] text-brand mb-3">
-                  Të zgjedhura
-                </div>
-                <h2 className="font-heading text-3xl md:text-4xl font-bold tracking-tight">
-                  Produkte më të kërkuara
-                </h2>
-                <p className="text-muted-foreground mt-3">
-                  Bestsellerët nga katalogu Gewiss — kërkoni ofertë me një
-                  klikim.
-                </p>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-              {featured.map((p) => (
-                <ProductCard key={p.slug} product={p} />
-              ))}
-            </div>
+        <section className="container-page py-12 md:py-20">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <h2 className="font-heading text-2xl font-bold tracking-[-0.04em] sm:text-4xl">
+              Zgjedhje nga katalogu
+            </h2>
+            <Link
+              href="/produktet"
+              className="flex items-center gap-2 text-sm font-medium hover:underline"
+            >
+              Të gjitha produktet <ArrowRight className="size-4" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4 lg:gap-6">
+            {featured.map((p) => (
+              <ProductCard key={p.slug} product={p} />
+            ))}
           </div>
         </section>
       )}
 
-      <section className="container-page section-y">
-        <div className="text-center mb-12">
-          <div className="text-xs font-semibold uppercase tracking-[0.2em] text-brand mb-3">
-            Pse Ntsh Beli
-          </div>
-          <h2 className="font-heading text-3xl md:text-4xl font-bold tracking-tight">
-            Partner i besueshëm për profesionistë
-          </h2>
-          <p className="text-muted-foreground mt-3 max-w-2xl mx-auto">
-            Ekipi ynë ndihmon elektricistë, instalues dhe sipërmarrës projektesh
-            të zgjedhin zgjidhjen e duhur — shpejt, me cilësi, pa pengesa.
-          </p>
-        </div>
-        <StatStrip />
-      </section>
+      <ProjectsScroller projects={projects} />
 
-      <section className="bg-foreground text-background relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom_left,_var(--tw-gradient-stops))] from-brand/20 via-transparent to-transparent" />
-        <div className="relative container-page section-y text-center space-y-6">
-          <h2 className="font-heading text-3xl md:text-5xl font-bold tracking-tight max-w-2xl mx-auto">
-            Keni një projekt elektrik në mendje?
-          </h2>
-          <p className="text-background/70 max-w-xl mx-auto">
-            Na dërgoni specifikat — ekipi ynë kthen ofertë të personalizuar
-            brenda 24 orëve.
-          </p>
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
+      <section className="container-page mt-12 md:mt-20">
+        <div className="flex flex-wrap items-center justify-between gap-7 rounded-2xl bg-[#f4f4f1] p-6 sm:p-10 lg:p-14">
+          <div>
+            <h2 className="font-heading text-3xl font-bold tracking-[-0.04em] lg:text-4xl">
+              Keni një listë materialesh?
+            </h2>
+            <p className="mt-3 max-w-lg leading-relaxed text-slate-600">
+              Na dërgoni kodet dhe sasitë. Do t’ju përgjigjemi me ofertë brenda
+              24 orëve.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-5">
+            <a
+              href={`tel:${company.phone}`}
+              className="flex items-center gap-2 font-medium hover:underline"
+            >
+              <Phone className="size-4" /> {company.phone}
+            </a>
             <LinkButton
               href="/kontakt"
-              variant="brand"
-              size="lg"
-              className="h-11 px-6"
+              className="h-12 gap-3 bg-[#fa892a] px-5 font-semibold text-[#201e1b] [a]:hover:bg-orange-300"
             >
-              Kërko ofertë
-              <ArrowRight className="size-4" />
-            </LinkButton>
-            <LinkButton
-              href="/produktet"
-              size="lg"
-              variant="outline"
-              className="bg-transparent text-background border-background/30 hover:bg-background/10 h-11 px-6"
-            >
-              Shfleto produktet
+              Kërko ofertë <ArrowRight />
             </LinkButton>
           </div>
         </div>

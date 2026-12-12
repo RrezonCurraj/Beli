@@ -3,6 +3,7 @@ import { asc } from "drizzle-orm";
 import type { SeriesSlug } from "./series";
 import type { Brand, Product, ProductColor } from "./products.static";
 import { bestsellerSlugs } from "./products.static";
+import { gewissProducts } from "./gewiss";
 import { newProduct } from "./new-product";
 import { getDb, schema } from "../db";
 
@@ -32,13 +33,24 @@ const loadAll = cache(async (): Promise<Product[]> => {
     .select()
     .from(schema.products)
     .orderBy(asc(schema.products.sort), asc(schema.products.slug));
-  // Ship the launch product with its image; a seeded DB row takes precedence.
+  // Keep database edits when a bundled product is added to Neon.
   const products = rows.map(toProduct);
-  if (!products.some((p) => p.slug === newProduct.slug)) products.push(newProduct);
-  const priority = (p: Product) =>
-    p.slug === newProduct.slug ? 0 : bestsellerSlugs.has(p.slug) ? 1 : 2;
-  // The launch product and bestsellers float to the front; DB order is preserved otherwise
-  // (Array.sort is stable), so every listing shows them in the first row.
+  for (const item of [newProduct, ...gewissProducts]) {
+    const existing = products.find(
+      (p) => p.slug === item.slug || p.sku === item.sku,
+    );
+    if (!existing) products.push(item);
+    else if (existing.sku === item.sku) {
+      existing.source = item.source;
+      existing.ipRating = item.ipRating;
+    }
+  }
+  const priority = (p: Product) => {
+    if (p.slug === newProduct.slug) return 0;
+    if (p.featured && p.source) return 1;
+    if (bestsellerSlugs.has(p.slug)) return 2;
+    return p.featured ? 3 : 4;
+  };
   return products.sort((a, b) => priority(a) - priority(b));
 });
 

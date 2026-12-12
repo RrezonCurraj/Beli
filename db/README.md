@@ -7,12 +7,11 @@ header/footer import it directly. `data/products.ts` queries Neon via Drizzle
 generated catalog used only by the seed below. Pages use `revalidate = 300`
 (ISR) — edit the DB and the site refreshes within ~5 min, no redeploy.
 
-System Pura GWC25103TBN is a launch exception: `data/new-product.ts` ships
-with its local photo and is included when its row is absent from Neon. This
-keeps the product and its image in the same deployment without changing the
-live database ahead of release. The normal seed includes it and its sub-series;
-once seeded, the database row takes precedence. Its launch placement and badge
-are controlled in code.
+System Pura GWC25103TBN and the selected industrial products, boxes and
+terminal blocks ship with the site in `data/new-product.ts` and `data/gewiss.ts`.
+The loader includes missing items by SKU or slug. Database rows take precedence.
+Each new Gewiss item links to its manufacturer's page and has a matching image
+under `public/products/gewiss/`. The seed includes the new category and products.
 
 ## Files
 

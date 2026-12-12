@@ -16,13 +16,13 @@ export function IceTouchPreview({ finishes }: { finishes: Finish[] }) {
     finishes[0];
 
   return (
-    <div className="flex flex-col items-center">
+    <div className="flex flex-col items-center md:translate-y-5">
       <Link
         href={selected.href}
-        className="group flex w-full flex-col items-center gap-7 sm:gap-9 lg:gap-12"
+        className="group flex w-full flex-col items-center gap-6 lg:gap-8"
       >
         {/* Crop the white margins of the square catalogue photos. */}
-        <div className="relative aspect-[1.29] w-[60%] max-w-[24rem] overflow-hidden rounded-[2px] shadow-[0_2px_2px_#17120f99,-2px_5px_5px_#35271c55,-12px_22px_24px_-8px_#4635286b] md:w-[72%]">
+        <div className="relative aspect-[1.29] w-[46%] max-w-[19rem] overflow-hidden rounded-[2px] shadow-[0_2px_2px_#17120f99,-2px_5px_5px_#35271c55,-12px_22px_24px_-8px_#4635286b] md:w-[69%]">
           {finishes.map((finish) => (
             <Image
               key={finish.href}
@@ -43,7 +43,7 @@ export function IceTouchPreview({ finishes }: { finishes: Finish[] }) {
           <ArrowUpRight className="size-4" />
         </span>
       </Link>
-      <div role="group" aria-label="Ngjyra e pllakës" className="mt-1 flex">
+      <div role="group" aria-label="Ngjyra e pllakës" className="flex">
         {finishes.map((finish) => (
           <button
             key={finish.href}
@@ -55,7 +55,7 @@ export function IceTouchPreview({ finishes }: { finishes: Finish[] }) {
             className="group grid size-11 cursor-pointer place-items-center rounded-full"
           >
             <span
-              className="size-6 rounded-full border border-black/10 shadow-sm outline-offset-4 group-hover:outline group-hover:outline-black/35 group-aria-pressed:outline-2 group-aria-pressed:outline-black"
+              className="size-5 rounded-full border border-black/10 shadow-sm outline-offset-4 group-hover:outline group-hover:outline-black/35 group-aria-pressed:outline-2 group-aria-pressed:outline-black"
               style={{ backgroundColor: finish.hex }}
             />
           </button>

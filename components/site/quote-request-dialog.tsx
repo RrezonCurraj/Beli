@@ -95,6 +95,7 @@ export function QuoteRequestDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
+        data-slot="button"
         render={
           trigger ?? (
             <Button variant="brand">

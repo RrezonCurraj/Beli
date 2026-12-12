@@ -1,3 +1,4 @@
+import { gewissProducts } from "./gewiss";
 import type { Category } from "./categories";
 import { newProduct } from "./new-product";
 import type { SeriesSlug } from "./series";
@@ -19,6 +20,8 @@ export type Product = {
   category: Category["slug"];
   description: string;
   image: string;
+  source?: string;
+  ipRating?: string;
   featured?: boolean;
   /** Gewiss wiring range — only set for çelësa & priza. */
   series?: SeriesSlug;
@@ -506,6 +509,7 @@ const siguresatProducts: Product[] = [
 // Runtime reads come from Neon via data/products.ts.
 export const staticProducts: Product[] = [
   newProduct,
+  ...gewissProducts,
   ...generatePlates(),
   ...baseProducts,
   ...tabelaProducts,

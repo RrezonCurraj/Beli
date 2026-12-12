@@ -49,14 +49,15 @@ export function ProjectGallery({
             onClick={() => setIdx(i)}
             aria-label={`Hap foton ${i + 1}`}
             className={`group relative overflow-hidden rounded-xl bg-slate-100 ring-1 ring-slate-900/10 ${
-              i === 0 ? "col-span-2 aspect-[16/9]" : "aspect-[4/3]"
+              i === 0 ? "col-span-full aspect-[4/3] sm:aspect-[2/1]" : "aspect-[4/3]"
             }`}
           >
             <Image
               src={src}
               alt={`${title} — foto ${i + 1}`}
               fill
-              sizes="(max-width: 768px) 50vw, 33vw"
+              priority={i === 0}
+              sizes={i === 0 ? "100vw" : "(max-width: 1024px) 50vw, 33vw"}
               className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
           </button>
